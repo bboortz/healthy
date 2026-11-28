@@ -4,6 +4,12 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.8] — 2026-11-28 — chore: adopt SH-059 gitleaks secret-scan hook
+
+### Added
+
+- Native gitleaks pre-commit hook (`repo: gitleaks/gitleaks` @ v8.30.1) at `stages: [pre-commit, pre-push]` — fleet secret-scan gate (SH-059). Scans staged content at commit.
+
 ## [v0.7.7] — 2026-11-28 — chore: re-pin shepherd caller to v0.12.0-rc1
 
 ### Changed
