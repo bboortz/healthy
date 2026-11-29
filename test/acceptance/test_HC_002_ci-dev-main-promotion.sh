@@ -166,11 +166,12 @@ done
 rm -f "$tmp"
 
 # ----- Scenario 7 — pre-push covers the majority of issues -----------------
-# .pre-commit-config.yaml must wire make check + verify-version-bumped
-# + verify-changelog into the pre-push stage. We grep the YAML; a proper
-# parse would be nicer but shellcheck-only hosts don't have pyyaml.
+# .pre-commit-config.yaml must wire the fast `make hook-push` tier +
+# verify-version-bumped + verify-changelog into the pre-push stage. We grep the
+# YAML; a proper parse would be nicer but shellcheck-only hosts don't have pyyaml.
 cfg=.pre-commit-config.yaml
-assert_grep 'id: make-check'            "$cfg"
+assert_grep 'id: hook-push'             "$cfg"
+assert_grep 'entry: make hook-push'     "$cfg"
 assert_grep 'id: verify-version-bumped' "$cfg"
 assert_grep 'id: verify-changelog'      "$cfg"
 assert_grep 'stages: \[pre-push\]'      "$cfg"

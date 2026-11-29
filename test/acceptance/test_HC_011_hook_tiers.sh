@@ -35,11 +35,20 @@ assert_grep "zig fmt --check"              make -n hook-commit
 assert_grep "shellcheck"                   make -n hook-commit
 assert_grep "scripts/verify-traceability.sh" make -n hook-commit
 
-# ----- Scenario 4 — hook-push dry-run invokes the push steps --------------
-assert_grep "scripts/build.sh"                 make -n hook-push
-assert_grep "./test/run.sh"                    make -n hook-push
+# ----- Scenario 4 — hook-push dry-run invokes the fast push steps ----------
+# hook-push is the fast tier (PUSH_STEPS = check-docs); build + test moved to
+# ci-branch (BRANCH_STEPS) and must NOT run on pre-push. check-docs bundles the
+# traceability + version + changelog gates.
+assert_grep "scripts/verify-traceability.sh"   make -n hook-push
 assert_grep "scripts/verify-version-bumped.sh" make -n hook-push
 assert_grep "scripts/verify-changelog.sh"      make -n hook-push
+# Heavy steps must be absent from the fast push tier.
+if make -n hook-push 2>&1 | grep -Fq -- "scripts/build.sh"; then
+  fail=$((fail + 1)); echo "FAIL hook-push must not run scripts/build.sh (fast tier)"
+else pass=$((pass + 1)); fi
+if make -n hook-push 2>&1 | grep -Fq -- "./test/run.sh"; then
+  fail=$((fail + 1)); echo "FAIL hook-push must not run ./test/run.sh (fast tier)"
+else pass=$((pass + 1)); fi
 
 # ----- Scenario 5 — docs link resolves ------------------------------------
 assert_rc 0 test -f docs/stories/HC-011-sh042-hook-tiers.md

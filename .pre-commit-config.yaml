@@ -5,9 +5,10 @@
 #   commit-msg (always, instant): conventional-commit format gate.
 #   pre-commit (staged files only, fast): shellcheck + zig fmt + memory-size +
 #     traceability. Should complete in a couple of seconds.
-#   pre-push  (full local gate, ~2–3 min): make check +
-#     verify-version-bumped + verify-changelog.
-#     This is the primary gate — CI mirrors it in `full-check`.
+#   pre-push  (fast local gate, <=20 s): make hook-push (PUSH_STEPS = check-docs,
+#     which bundles verify-index-status + verify-traceability +
+#     verify-version-bumped + verify-changelog) + standalone version/changelog
+#     gates. build + test run server-side in ci-branch, not on pre-push.
 #
 # Bypass in emergencies (document in PR body):
 #   git commit --no-verify
@@ -56,13 +57,13 @@ repos:
         pass_filenames: false
         files: ^(memory/.*\.md|CLAUDE\.md)$
 
-  # ── pre-push stage (primary gate, heavy) ─────────────────────────────────
+  # ── pre-push stage (primary gate, fast <=20s) ────────────────────────────
   - repo: local
     hooks:
-      - id: make-check
-        name: make check (pre-push — full local gate)
+      - id: hook-push
+        name: make hook-push (pre-push — fast <=20s local gate)
         language: system
-        entry: make check
+        entry: make hook-push
         pass_filenames: false
         stages: [pre-push]
 
