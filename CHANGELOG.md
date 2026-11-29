@@ -4,6 +4,14 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.13] — 2026-11-29 — chore: repin shepherd to v0.13.6-rc3
+
+### Changed
+
+- Repinned shepherd reusable workflows (`shepherd.yml`, `shepherd-gates.yml`)
+  to `v0.13.6-rc3` (`e88282e9`), the SH-060 fleet-audit hardening release.
+  Fleet pin-currency sweep; clears the fleet-audit Pin-behind warning.
+
 ## [v0.7.12] — 2026-11-29 — chore: repin shepherd to v0.13.6-rc2
 
 ### Changed
