@@ -4,6 +4,12 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.9] — 2026-11-29 — chore: re-pin shepherd caller to v0.13.4-rc1
+
+### Changed
+
+- Re-pinned `shepherd.yml` + `shepherd-gates.yml` reusable-workflow refs from `4b32deb` to `5c6befef` (shepherd v0.13.4-rc1). Clears the `Pin behind v0.13.4-rc1` warning from fleet-audit 2026-11-29.
+
 ## [v0.7.8] — 2026-11-28 — chore: adopt SH-059 gitleaks secret-scan hook
 
 ### Added
