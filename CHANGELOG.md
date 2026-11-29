@@ -4,6 +4,14 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.12] — 2026-11-29 — chore: repin shepherd to v0.13.6-rc2
+
+### Changed
+
+- Repinned shepherd reusable workflows (`shepherd.yml`, `shepherd-gates.yml`)
+  to `v0.13.6-rc2` (`2b30a80`), picking up the SH-059 gitleaks-system
+  `pass_filenames: false` template fix. Fleet pin-currency sweep.
+
 ## [v0.7.11] — 2026-11-29 — fix(HL): gitleaks-system pass_filenames
 
 ### Fixed
