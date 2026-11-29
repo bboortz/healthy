@@ -286,10 +286,11 @@ ci-nightly-body: check           # nightly: lint + verify-traceability (healthy'
 # renames, no step moves — this is purely additive naming.
 #
 #   hook-commit  ~15s commit-stage gate  (pre-commit)
-#   hook-push    ~2m  push-stage gate    (pre-push)
+#   hook-push    <=20s push-stage gate   (pre-push); build + test run in
+#                ci-branch via BRANCH_STEPS, not duplicated on pre-push.
 
 COMMIT_STEPS ?= zig-fmt shell-lint verify-traceability
-PUSH_STEPS   ?= check-docs build test verify-version-bumped verify-changelog
+PUSH_STEPS   ?= check-docs
 BRANCH_STEPS ?= lint check-docs test cross
 
 .PHONY: hook-commit hook-push

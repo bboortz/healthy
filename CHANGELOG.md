@@ -4,6 +4,19 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.10] — 2026-11-29 — feat(HL): pre-push on the fast make hook-push tier
+
+### Changed
+
+- Pre-push gate now runs `make hook-push` instead of the heavy `make check`.
+  `PUSH_STEPS` tightened to `check-docs` (which already bundles
+  verify-index-status + verify-traceability + verify-version-bumped +
+  verify-changelog); `build` + `test` dropped from pre-push — they run
+  server-side in ci-branch via `BRANCH_STEPS`, so no merge-gate coverage is
+  lost and the local push gate drops from ~2 min to <=20 s. Satisfies
+  `shepherd-bump --verify-prepush` + fleet-audit `probe_prepush`.
+  gitleaks secret-scan + standalone version/changelog pre-push gates unchanged.
+
 ## [v0.7.9] — 2026-11-29 — chore: re-pin shepherd caller to v0.13.4-rc1
 
 ### Changed
