@@ -255,10 +255,12 @@ green (aborts loudly if red or not-yet-run), reads `VERSION`, tags
 ### workflow.version-sync-gate
 
 `VERSION` + `CHANGELOG.md` live at the repo root. Every push to a non-`main`
-branch must bump `VERSION` since `origin/main`, and `CHANGELOG.md` must carry
-a `## [v<VERSION>]` heading. Enforced by `scripts/verify-version-bumped.sh` +
+branch must bump `VERSION` since `origin/main`, and `CHANGELOG.md` must
+document that `VERSION`: either a stamped `## [v<VERSION>]` heading or a
+non-empty `## [Unreleased]` section (HC-014, fleet canonical SH-063
+semantics). Enforced by `scripts/verify-version-bumped.sh` +
 `scripts/verify-changelog.sh`; bypass via `HEALTHY_SKIP_VERSION_BUMP=1` /
-`HEALTHY_SKIP_CHANGELOG=1` in emergencies.
+`SKIP_CHANGELOG=1` in emergencies.
 
 - **Delivered by**: HC-002
 - **Covered by**: `test/acceptance/test_HC_002_ci-dev-main-promotion.sh`

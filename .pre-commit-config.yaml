@@ -14,7 +14,7 @@
 #   git commit --no-verify
 #   git push   --no-verify
 #   HEALTHY_SKIP_VERSION_BUMP=1 git push
-#   HEALTHY_SKIP_CHANGELOG=1 git push
+#   SKIP_CHANGELOG=1 git push
 
 repos:
   # ── commit-msg stage ─────────────────────────────────────────────────────
@@ -75,7 +75,7 @@ repos:
         stages: [pre-push]
 
       - id: verify-changelog
-        name: verify CHANGELOG entry for current VERSION (pre-push)
+        name: verify CHANGELOG entry for current VERSION (fleet canonical, pre-push)
         language: system
         entry: bash scripts/verify-changelog.sh
         pass_filenames: false
