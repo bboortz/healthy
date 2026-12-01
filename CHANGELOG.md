@@ -4,6 +4,21 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.15] — 2026-12-01 — feat(HC-014): standardize onto fleet canonical verify-changelog
+
+### Changed
+
+- Replaced `scripts/verify-changelog.sh`'s stricter stamped-heading-only check
+  with the fleet canonical implementation (SH-063,
+  `~/git/shepherd/scripts/verify-changelog.sh`): PASS when the current
+  `VERSION` has a stamped `## [v<VERSION>]` heading in `CHANGELOG.md` OR a
+  non-empty `## [Unreleased]` section. Bypass env var renamed
+  `HEALTHY_SKIP_CHANGELOG=1` → `SKIP_CHANGELOG=1` to match the canonical
+  script; updated `.pre-commit-config.yaml`, `Makefile` help text, and
+  `docs/CAPABILITIES.md` accordingly. healthy keeps stamping
+  `## [v<version>]` per release, so this is a widening, not a weakening, of
+  the gate.
+
 ## [v0.7.14] — 2026-11-30 — chore: repin shepherd to v0.13.6-rc4
 
 ### Changed

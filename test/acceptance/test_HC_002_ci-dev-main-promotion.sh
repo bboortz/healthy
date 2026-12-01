@@ -129,23 +129,48 @@ else
 fi
 
 # ----- Scenario 5 — verify-changelog behaviour -----------------------------
+# HC-014 (SH-063): verify-changelog is now the fleet canonical implementation
+# (semantics A) — PASS on a stamped "## [v<VERSION>]" heading OR a non-empty
+# "## [Unreleased]" section. Bypass env renamed HEALTHY_SKIP_CHANGELOG ->
+# SKIP_CHANGELOG to match the canonical script.
 assert_exec scripts/verify-changelog.sh
 
 # Bypass path must succeed unconditionally.
-assert_rc 0 env HEALTHY_SKIP_CHANGELOG=1 bash scripts/verify-changelog.sh
+assert_rc 0 env SKIP_CHANGELOG=1 bash scripts/verify-changelog.sh
 
 # Normal path with our well-formed CHANGELOG + VERSION: must succeed.
 assert_rc 0 bash scripts/verify-changelog.sh
 
-# Force-fail path: swap VERSION to a value we know has no CHANGELOG entry.
-# Strip any inherited HEALTHY_SKIP_CHANGELOG from the surrounding env so the
-# gate runs for real (same BC-071-class leak concern as version-bumped).
+# Force-fail path: swap VERSION to a value with neither a stamped heading NOR
+# a non-empty Unreleased section. Strip any inherited SKIP_CHANGELOG from the
+# surrounding env so the gate runs for real (same BC-071-class leak concern
+# as version-bumped).
 orig_v=$(tr -d '[:space:]' < VERSION)
 echo "99.99.99" > VERSION
-env -u HEALTHY_SKIP_CHANGELOG bash scripts/verify-changelog.sh >/dev/null 2>&1; rc=$?
+env -u SKIP_CHANGELOG bash scripts/verify-changelog.sh >/dev/null 2>&1; rc=$?
 echo "$orig_v" > VERSION
 if [ "$rc" != 0 ]; then pass=$((pass + 1))
-else fail=$((fail + 1)); echo "FAIL verify-changelog should fail for a VERSION with no entry"; fi
+else fail=$((fail + 1)); echo "FAIL verify-changelog should fail for a VERSION with neither a stamped heading nor a non-empty Unreleased section"; fi
+
+# Semantics-A pass path: a non-empty "## [Unreleased]" section (no stamped
+# heading for this VERSION) must now PASS.
+cp CHANGELOG.md CHANGELOG.md.hc014.bak
+{
+  head -5 CHANGELOG.md.hc014.bak
+  echo "## [Unreleased]"
+  echo ""
+  echo "### Changed"
+  echo ""
+  echo "- scratch note for the HC-014 acceptance test"
+  echo ""
+  tail -n +6 CHANGELOG.md.hc014.bak
+} > CHANGELOG.md
+echo "99.99.99" > VERSION
+env -u SKIP_CHANGELOG bash scripts/verify-changelog.sh >/dev/null 2>&1; rc_unreleased=$?
+echo "$orig_v" > VERSION
+mv CHANGELOG.md.hc014.bak CHANGELOG.md
+if [ "$rc_unreleased" = 0 ]; then pass=$((pass + 1))
+else fail=$((fail + 1)); echo "FAIL verify-changelog should pass when VERSION has a non-empty Unreleased section"; fi
 
 # ----- Scenario 6 — conventional-commit gate still works -------------------
 hook=scripts/check-commit-msg.sh

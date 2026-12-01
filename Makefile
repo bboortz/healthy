@@ -53,7 +53,7 @@ help:
 	@echo "  size                print stripped sizes vs. README budget"
 	@echo "  verify-traceability enforce story ↔ plan ↔ test ↔ CAP links"
 	@echo "  verify-version-bumped  VERSION must differ from origin/main:VERSION (pre-push)"
-	@echo "  verify-changelog    CHANGELOG.md must contain '## [v\$$(cat VERSION)]' (pre-push)"
+	@echo "  verify-changelog    CHANGELOG.md must document VERSION: stamped '## [v\$$(cat VERSION)]' or non-empty Unreleased (pre-push)"
 	@echo "  check               lint + build + build (TLS=0) + cross + test + test-acceptance + verify"
 	@echo "  install-hooks       install commit-msg + pre-commit + pre-push via pre-commit framework"
 	@echo "  clean               rm bin/ hc-* *.o .zig-cache/ zig-out/"
