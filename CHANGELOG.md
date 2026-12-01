@@ -4,6 +4,13 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.17] — 2026-12-01 — chore: repin shepherd to v0.13.6-rc8
+
+### Changed
+
+- Pin shepherd reusable workflows to v0.13.6-rc8 (a115904). Fleet
+  pin-currency sweep; clears the fleet-audit Pin-behind warning.
+
 ## [v0.7.16] — 2026-12-01 — chore(SH-065/SH-066): converge commit tier + check-docs membership
 
 ### Changed
