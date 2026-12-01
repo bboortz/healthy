@@ -4,6 +4,25 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.16] — 2026-12-01 — chore(SH-065/SH-066): converge commit tier + check-docs membership
+
+### Changed
+
+- Fleet-contract convergence driven by shepherd SH-065 (commit tier) and SH-066
+  (check-docs membership). `COMMIT_STEPS` is now the canonical thin+fast tier:
+  dropped `verify-traceability` (a drift check — it moves to the push tier via
+  `check-docs`) and added `secret-scan-staged` (a fast `gitleaks … --staged`
+  commit gate, new Makefile target). `PUSH_STEPS` gains a leading `lint`
+  (`lint check-docs`).
+- `.pre-commit-config.yaml` rewired to the canonical split: the pre-commit stage
+  now runs `make hook-commit` (plus the file-filtered memory-size guard); the
+  gitleaks framework hook moves to **pre-push only** as the `--no-verify` safety
+  net. Commit-stage secret coverage is `COMMIT_STEPS/secret-scan-staged`.
+- `check-docs` already fired traceability + index-status + changelog, so it
+  satisfies the SH-066 membership contract unchanged.
+- Verified: `shepherd-bump --verify-{precommit,secret-scan,prepush,contract}`
+  all exit 0.
+
 ## [v0.7.15] — 2026-12-01 — feat(HC-014): standardize onto fleet canonical verify-changelog
 
 ### Changed

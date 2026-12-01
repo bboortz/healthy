@@ -282,17 +282,28 @@ ci-nightly-body: check           # nightly: lint + verify-traceability (healthy'
 # Spec: https://github.com/bboortz/shepherd/blob/main/docs/stories/SH-042-hook-tiers.md
 #
 # Canonical fleet entry points for git hooks. Repo-native step names stay in
-# COMMIT_STEPS / PUSH_STEPS; the wrappers only depend on them. No step
-# renames, no step moves — this is purely additive naming.
+# COMMIT_STEPS / PUSH_STEPS. SH-065/SH-066 pin the tier CONTENT: the commit tier
+# is thin+fast (formatters/linters + secret-scan-staged; drift checks like
+# verify-traceability moved to the push tier via check-docs), and the push tier
+# leads with a fast `lint`.
 #
 #   hook-commit  ~15s commit-stage gate  (pre-commit)
 #   hook-push    <=20s push-stage gate   (pre-push); build + test run in
 #                ci-branch via BRANCH_STEPS, not duplicated on pre-push.
 
-COMMIT_STEPS ?= zig-fmt shell-lint verify-traceability
-PUSH_STEPS   ?= check-docs
+COMMIT_STEPS ?= zig-fmt shell-lint secret-scan-staged
+PUSH_STEPS   ?= lint check-docs
 BRANCH_STEPS ?= lint check-docs test cross
 
-.PHONY: hook-commit hook-push
+.PHONY: hook-commit hook-push secret-scan-staged
 hook-commit: $(COMMIT_STEPS)
 hook-push:   $(PUSH_STEPS)
+
+# secret-scan-staged (SH-065) — the COMMIT_STEPS secret gate. Scans only STAGED
+# content so the commit stays fast and a secret is blocked before it enters a
+# commit. Commit-stage secret coverage lives here; the framework gitleaks hook
+# stays at pre-push as the `--no-verify` safety net. Fails closed if gitleaks is
+# absent. Asserted (with the pre-push hook) by `shepherd-bump --verify-secret-scan`.
+secret-scan-staged:
+	@command -v gitleaks >/dev/null 2>&1 || { echo "secret-scan-staged: gitleaks not installed — https://github.com/gitleaks/gitleaks#installing"; exit 1; }
+	@gitleaks git . --staged --redact --no-banner
