@@ -4,6 +4,16 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.19] — 2026-12-12 — fix: HC-007 probe retries once and logs rc
+
+### Fixed
+
+- `test_HC_007_build-from-source.sh`: the runtime probe against the external
+  `https://api.github.com/` retries once after 5 s and, on failure, prints the
+  exit code and output instead of discarding them. ci-nightly failed
+  intermittently on this probe (2026-12-07, 2026-12-12) with green nights in
+  between and no code change; see #58.
+
 ## [v0.7.18] — 2026-12-07 — chore: repin shepherd to v0.13.6-rc10
 
 ### Changed

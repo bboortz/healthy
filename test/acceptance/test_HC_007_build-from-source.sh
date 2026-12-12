@@ -88,10 +88,21 @@ if command -v docker >/dev/null 2>&1; then
   # minimal TLS 1.3 ClientHello (observed 2026-11-21: benni.tech was 504,
   # example.com rejected the TLS handshake). Keep -k because a scratch image
   # has no CA bundle.
-  if docker run --rm "$tag" -k https://api.github.com/ >/dev/null 2>&1; then
+  # The target is an external host, so one transient network/TLS blip must not
+  # fail the nightly (issue #58): retry once after a short pause, and surface
+  # rc + output on failure so a persistent fault is diagnosable from the log.
+  probe_rc=1; probe_out=""
+  for attempt in 1 2; do
+    probe_out=$(docker run --rm "$tag" -k https://api.github.com/ 2>&1); probe_rc=$?
+    [ "$probe_rc" = 0 ] && break
+    echo "note: HC-007 probe attempt $attempt failed (rc=$probe_rc)"
+    [ "$attempt" = 1 ] && sleep 5
+  done
+  if [ "$probe_rc" = 0 ]; then
     pass=$((pass + 1))
   else
-    fail=$((fail + 1)); echo "FAIL docker run of build-from-source image failed (expected exit 0 for -k https://api.github.com/)"
+    fail=$((fail + 1)); echo "FAIL docker run of build-from-source image failed (expected exit 0 for -k https://api.github.com/; rc=$probe_rc after 2 attempts)"
+    printf '  %s\n' "$probe_out"
   fi
 
   # Regression guard (post-HC-007 ship, 2026-11-20): OCI labels for
