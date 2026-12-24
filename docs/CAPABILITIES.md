@@ -474,3 +474,13 @@ Healthy ships `scripts/verify-index-status.sh` byte-identical to shepherd's refe
 
 - **Delivered by**: HC-013
 - **Covered by**: `test/acceptance/test_HC_013_verify_index_status.sh`
+
+### workflow.affected-selection
+
+`make test-affected` picks tests from the diff and errs towards running more. Build/CI
+surface changes, an empty diff and an undiffable base run everything. Any other changed
+file, untracked ones included, selects the acceptance tests that name its path; `hc.zig`
+also selects those that run the binary.
+
+- **Delivered by**: HC-015
+- **Covered by**: `test/acceptance/test_HC_015_affected-test-selection.sh`

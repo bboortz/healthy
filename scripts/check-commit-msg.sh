@@ -8,12 +8,12 @@ msg_file="$1"
 subject=$(head -1 "$msg_file")
 
 # Allow git-generated messages (merge commits, reverts, fixups).
-if printf '%s\n' "$subject" | grep -qE '^(Merge|Revert) |^(fixup|squash)!'; then
+if grep -qE '^(Merge|Revert) |^(fixup|squash)!' <<<"$subject"; then
     exit 0
 fi
 
 types='feat|fix|docs|refactor|chore|ci|test|style|perf'
-if printf '%s\n' "$subject" | grep -qE "^(${types})(\([^)]+\))?!?: .+"; then
+if grep -qE "^(${types})(\([^)]+\))?!?: .+" <<<"$subject"; then
     exit 0
 fi
 

@@ -32,7 +32,7 @@ SIZE_BUDGET_X86_64_NOTLS_KB := 140
 SHELL_FILES := scripts/build.sh scripts/verify-traceability.sh \
                scripts/verify-version-bumped.sh scripts/verify-changelog.sh \
                scripts/check-commit-msg.sh scripts/check-memory-size.sh \
-               test/run.sh
+               scripts/test-affected.sh test/run.sh
 ACCEPTANCE_TESTS := $(wildcard test/acceptance/test_HC_*.sh)
 
 .PHONY: help tools build cross test test-acceptance lint zig-fmt shell-lint \
