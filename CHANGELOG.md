@@ -4,13 +4,26 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
-## [v0.7.21] — 2026-12-24 — docs: load Claude memory files on demand
+## [v0.7.21] — 2026-12-24 — docs(HC-016): load Claude memory files on demand
 
 ### Changed
 
 - Claude Code context diet: `CLAUDE.md` now imports only the core `memory/` files; the rest are read on
   demand through an index table and path-scoped `.claude/rules/`. `@imports` load in full at launch, so this
-  cuts per-session project context from about 28 KB to 22 KB. `memory/*.md` is unchanged.
+  cuts per-session project context from about 28 KB to 22 KB. The on-demand
+  files are unchanged.
+- `Dockerfile` now triggers the Zig pitfalls pointer too: it cites that file.
+
+### Fixed
+
+- The files loaded at launch contradicted each other and the repo: three files sent work to `main`
+  (it targets `dev`), and `ci.yml`, `release.yml` and `.githooks/` no longer exist. `memory/workflow.md`'s
+  gate table now shows what the pre-push hook really runs.
+
+### Added
+
+- HC-016 story, plan, acceptance test and the `docs.claude-context` CAP: a 24 000-byte launch budget, no
+  external or broken imports, every memory file reachable, and no stale paths.
 
 ## [v0.7.20] — 2026-12-24 — fix(HC-015): test-affected never silently under-selects
 

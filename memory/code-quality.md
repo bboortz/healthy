@@ -33,7 +33,7 @@ test/<slug>        test-only changes (new case, fixture)
 ci/<slug>          GitHub Actions
 ```
 
-All work branches off `main`. There is no `dev` branch yet — the project is small enough that `main` + PRs are the whole workflow. Revisit if two developers show up.
+All work branches off `dev`; see `memory/workflow.md § Branch flow`.
 
 ## PR title
 
@@ -41,7 +41,7 @@ Under 70 chars, same `<type>: <description>` format as commits, no trailing peri
 
 ## Shell style (`scripts/build.sh`, `test/run.sh`, `test/srv.py` harness)
 
-- `#!/bin/sh` and `set -eu` for anything intended to run under BusyBox-ish shells (`scripts/build.sh`). `set -euo pipefail` only in `.githooks/*` where `/bin/bash` is explicit.
+- `#!/bin/sh` and `set -eu` for anything intended to run under BusyBox-ish shells (`scripts/build.sh`). `set -euo pipefail` only where the shebang is `bash`.
 - `shellcheck` clean at `--severity=warning`. Fix at source — no inline `# shellcheck disable=...` without a one-line reason.
 - Quote every variable expansion (`"$var"`), including `$@`.
 - Prefer `$(…)` over backticks.
@@ -55,9 +55,10 @@ Under 70 chars, same `<type>: <description>` format as commits, no trailing peri
 ## Memory file size limits
 
 - `memory/*.md` ≤ 150 lines (except `MEMORY.md`, which is an index).
-- `CLAUDE.md` ≤ 150 lines — `@memory/*.md` includes load separately.
+- `CLAUDE.md` ≤ 150 lines.
+- `CLAUDE.md` plus everything it `@`-imports ≤ 24 000 bytes: it all loads at launch (HC-016).
 
-The pre-commit hook enforces both.
+The pre-commit hook enforces the line limits; the HC-016 acceptance test enforces the byte budget.
 
 ## What NOT to commit
 
