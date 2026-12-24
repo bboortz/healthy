@@ -13,7 +13,7 @@ Per feature (HC-NNN):
 1. User-facing story        docs/stories/HC-NNN-<slug>.md
                             9 canonical questions → Gherkin acceptance + CAP list.
                             Status: draft → ready.
-2. Branch + plan doc        feat/HC-NNN-<slug> from main
+2. Branch + plan doc        feat/HC-NNN-<slug> from dev
                             docs/plan/HC-NNN-<slug>-plan.md:
                               - Story link, design delta, alternatives rejected
                               - Breaking changes (CLI? exit codes? size budget?)
@@ -36,7 +36,7 @@ Per feature (HC-NNN):
                               - Self-consistency (story obeys its own conventions)
                             Any ⚠️/❌ row blocks shipping — cycle back to step 4.
 7. Update README            Only if the public contract changed.
-8. PR → main → merge        Merge commit (not squash). Story → shipped on merge.
+8. PR → dev → merge         Merge commit (not squash). Story → shipped on merge.
 ```
 
 **Exceptions (no story required):**
@@ -96,16 +96,16 @@ Lifecycle: `draft → ready → in-progress → shipped` (frontmatter + INDEX).
 |---|---|---|
 | Zig fmt | `zig fmt --check hc.zig` | pre-commit + CI (fast-check) |
 | Shell lint | `shellcheck` on `scripts/*.sh`, `test/*.sh` | pre-commit + CI (fast-check) |
-| Build (TLS on) | `make build` | pre-push + CI (full-check) |
-| Build (TLS off) | `TLS=0 make build` | pre-push + CI (full-check) |
-| Cross-targets | `make cross` | pre-push + CI (full-check) |
-| Functional suite | `./test/run.sh` | pre-push + CI (full-check) |
-| Acceptance | `make test-acceptance` | pre-push + CI (full-check) |
-| Traceability | `make verify-traceability` | pre-commit + CI (fast-check) |
+| Build (TLS on) | `make build` | CI (full-check) |
+| Build (TLS off) | `TLS=0 make build` | CI (full-check) |
+| Cross-targets | `make cross` | CI (full-check) |
+| Functional suite | `./test/run.sh` | CI (full-check) |
+| Acceptance | `make test-acceptance` | CI (full-check) |
+| Traceability | `make verify-traceability` | pre-push + CI (fast-check) |
 | Memory size | `memory/*.md` ≤ 150 lines; `CLAUDE.md` ≤ 150 lines | pre-commit |
 | VERSION bump | `make verify-version-bumped` | pre-push |
 | CHANGELOG entry | `make verify-changelog` | pre-push + CI (full + release) |
-| Size budget | `make size` — within ±5% of README table | pre-push (advisory locally) |
+| Size budget | `make size` — within ±5% of README table | manual |
 | Commit format | `scripts/check-commit-msg.sh` (pre-commit's commit-msg stage) | local |
 
 No advisory gates — if a check isn't worth blocking, it isn't worth running.
@@ -113,9 +113,9 @@ No advisory gates — if a check isn't worth blocking, it isn't worth running.
 ## Branch flow (HC-002)
 
 - **`dev` is the integration branch.** All work branches off `dev`: `feat/HC-NNN-<slug>`, `fix/<slug>`, `refactor/<slug>`, `docs/<slug>`, `chore/<slug>`, `test/<slug>`, `ci/<slug>`.
-- **`main` is CI-promoted-only.** Never push directly. Promotion happens via `.github/workflows/release.yml` on a manual `workflow_dispatch` — it asserts CI was green on `dev`, fast-forwards `main`, and tags `v<VERSION>`.
+- **`main` is CI-promoted-only.** Never push directly. Promotion happens via `.github/workflows/ci-release.yml` on a manual `workflow_dispatch` — it asserts CI was green on `dev`, fast-forwards `main`, and tags `v<VERSION>`.
 - PRs target `dev`. Merge commits (not squash) preserve the PR boundary.
-- CI tiers mirror the branch roles: feature pushes → `fast-check`; `dev` pushes + PRs to `dev` → `full-check`; `main` pushes → `release-check`. See `.github/workflows/ci.yml`.
+- CI tiers mirror the branch roles: feature pushes → `fast-check`; `dev` pushes + PRs to `dev` → `full-check`; `main` pushes → `release-check`. See `.github/workflows/ci-branch.yml`.
 
 ## Zig version bump
 

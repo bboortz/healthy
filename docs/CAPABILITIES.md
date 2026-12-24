@@ -325,6 +325,16 @@ equivalents so operators can grep-replace.
 - **Delivered by**: HC-004
 - **Covered by**: `test/acceptance/test_HC_004_usage-patterns-docs.sh`
 
+### docs.claude-context
+
+What Claude Code loads at launch (`CLAUDE.md` plus its `@imports`) stays within 24 000
+bytes, imports nothing from outside the repo, and names only paths and branches that
+exist. Every other `memory/*.md` file is listed in `CLAUDE.md`'s on-demand table and has a
+path-scoped pointer in `.claude/rules/`.
+
+- **Delivered by**: HC-016
+- **Covered by**: `test/acceptance/test_HC_016_claude-context-on-demand.sh`
+
 ## image.*
 
 ### image.scratch-single-file

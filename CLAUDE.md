@@ -7,9 +7,17 @@ Public contract: `README.md`. Internals and rationale live under `memory/`.
 @memory/project.md
 @memory/code-quality.md
 @memory/workflow.md
-@memory/testing.md
-@memory/zig-pitfalls.md
-@/home/benni/.claude/RTK.md
+
+## Read on demand
+
+The files below are **not** loaded at launch (`@imports` are, and cost context in every
+session). Read the matching one first; `.claude/rules/` repeats the pointer when you open
+a matching path.
+
+| Read | Before you |
+|---|---|
+| `memory/zig-pitfalls.md` | edit `hc.zig`, `scripts/build.sh` or `Dockerfile`, or bump Zig |
+| `memory/testing.md` | add or change a case under `test/` |
 
 ---
 
@@ -25,6 +33,7 @@ scripts/
   verify-traceability.sh    — enforce story ↔ plan ↔ test ↔ CAP links
   verify-version-bumped.sh  — refuse pushes with unchanged VERSION (pre-push)
   verify-changelog.sh       — refuse pushes with no CHANGELOG.md entry for current VERSION (pre-push)
+  test-affected.sh          — diff-aware test selection for make test-affected
 test/
   run.sh                    — 28-case functional regression suite
   srv.py                    — plain HTTP + TLS 1.3 test servers
@@ -42,12 +51,13 @@ docs/
     HC-NNN-<slug>-plan.md   — one plan per in-progress / shipped story
   CAPABILITIES.md           — capability matrix; bidirectional links to tests
 .github/workflows/
-  ci.yml                    — stratified CI: fast-check / full-check / release-check
+  ci-branch.yml             — stratified CI: fast-check / full-check / release-check
   ci-release.yml            — manual workflow_dispatch: dev → main + tag v<VERSION>
 .pre-commit-config.yaml     — commit-msg + pre-commit (fast) + pre-push (full gate)
 VERSION                     — semver; bumped per push (pre-push verifies)
 CHANGELOG.md                — Keep-a-Changelog; entry per VERSION required
 memory/                     — persistent context for Claude sessions
+.claude/rules/              — path-scoped pointers to the on-demand memory files
 README.md                   — public contract: flags, URL schemes, exit codes, size table
 ```
 
@@ -66,7 +76,7 @@ Design-Driven, Test-Guarded Development. Every observable change traces back to 
 6. `make check` passes locally (lint, build with/without TLS, cross, tests, traceability).
 6a. **Pre-ship audit** — fill the Shipping evidence table in the plan. Three lenses: **Gherkin coverage**, **behaviour symmetry** (every CAP → ≥1 test; every exit-code path tested), **self-consistency** (story applies its own §7 out-of-scope line). Any ⚠️/❌ blocks shipping.
 7. README updated only if the public contract changed (flag set, URL schemes, exit codes, size table, cross-targets, Zig version).
-8. PR → `main` → merge commit (not squash).
+8. PR → `dev` → merge commit (not squash).
 
 **Exceptions (no story required):** `fix/<slug>` (with repro), `refactor/<slug>` (tests prove invariance), `chore/<slug>` (Zig bump, GHA tweak), `docs/<slug>`, `test/<slug>` (new test against an existing CAP), `ci/<slug>`.
 
@@ -98,7 +108,7 @@ make cross               # cross-compile aarch64, riscv64, arm32, x86 (build onl
 make size                # print stripped sizes against README budget
 make verify-traceability # story ↔ plan ↔ test ↔ CAP enforcement
 make check               # lint + build + build (TLS=0) + cross + test + test-acceptance + verify-traceability
-make install-hooks       # activate .githooks (commit-msg) + pre-commit
+make install-hooks       # commit-msg + pre-commit + pre-push, via pre-commit
 make clean               # rm bin/ *.o .zig-cache/ zig-out/
 
 # Variable overrides (same knobs as build.sh):
