@@ -7,9 +7,17 @@ Public contract: `README.md`. Internals and rationale live under `memory/`.
 @memory/project.md
 @memory/code-quality.md
 @memory/workflow.md
-@memory/testing.md
-@memory/zig-pitfalls.md
-@/home/benni/.claude/RTK.md
+
+## Read on demand
+
+The files below are **not** loaded at launch (`@imports` are, and cost context in every
+session). Read the matching one first; `.claude/rules/` repeats the pointer when you open
+a matching path.
+
+| Read | Before you |
+|---|---|
+| `memory/zig-pitfalls.md` | edit `hc.zig` or `scripts/build.sh`, or bump Zig |
+| `memory/testing.md` | add or change a case under `test/` |
 
 ---
 

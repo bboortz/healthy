@@ -8,5 +8,6 @@ bin/
 *.err
 
 # local-only
-.claude/
+.claude/*
+!.claude/rules/
 resume.sh
