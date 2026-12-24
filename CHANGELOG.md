@@ -4,6 +4,13 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.24] — 2026-12-24 — chore: repin shepherd to v0.13.6-rc11
+
+### Changed
+
+- Repinned the shepherd reusable workflows (`shepherd.yml`, `shepherd-gates.yml`)
+  to `v0.13.6-rc11` (`8c6cbd9`).
+
 ## [v0.7.23] — 2026-12-24 — fix: HC-007 probes a local TLS server
 
 ### Fixed
