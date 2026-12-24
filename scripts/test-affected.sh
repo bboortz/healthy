@@ -4,8 +4,8 @@
 #   1. test/run.sh            — functional TLS/HTTP/idle tests against hc binary
 #   2. test/acceptance/test_HC_<N>_*.sh — DD-TGD acceptance tests
 #
-# Full-run bailouts: Makefile, build.zig, .github/workflows/**,
-# docs/CAPABILITIES.md, scripts/test-affected.sh itself.
+# Full-run bailouts: Makefile, .github/workflows/**, docs/CAPABILITIES.md,
+# scripts/test-affected.sh itself.
 #
 # Opt-out: TEST_AFFECTED_BASE=<ref> overrides diff base.
 #
@@ -34,7 +34,7 @@ fi
   git diff --cached --name-only
 } | sort -u | grep -v '^$' > /tmp/hc-affected-changed.txt || true
 
-FULL_RE='^(Makefile|build\.zig|\.github/workflows/|docs/CAPABILITIES\.md|scripts/test-affected\.sh)$'
+FULL_RE='^(Makefile|docs/CAPABILITIES\.md|scripts/test-affected\.sh)$|^\.github/workflows/'
 
 run_functional=0
 acceptance_tests=""

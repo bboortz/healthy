@@ -4,6 +4,18 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.20] — 2026-12-24 — fix: test-affected full-runs on workflow changes
+
+### Fixed
+
+- `scripts/test-affected.sh`: a change under `.github/workflows/` now forces
+  the full suite, as the header always said. The `\.github/workflows/`
+  alternative sat inside the `^(…)$` group, so it only matched the literal
+  path `.github/workflows/` and every real workflow edit fell through to the
+  narrow selection. Same fix shepherd's copy already has. Dropped the
+  `build.zig` bailout too: healthy has no `build.zig` (`scripts/build.sh`
+  builds `hc`).
+
 ## [v0.7.19] — 2026-12-12 — fix: HC-007 probe retries once and logs rc
 
 ### Fixed
