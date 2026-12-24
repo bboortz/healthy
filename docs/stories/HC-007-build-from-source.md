@@ -200,7 +200,8 @@ Scenario: Local `docker build .` from a fresh checkout works
   And   a git checkout of the healthy repo
   When  I run `docker build -t hc-test:hc007 .`
   Then  the build succeeds without a pre-built binary in the context
-  And   `docker run --rm hc-test:hc007 -k https://benni.tech/` exits 0
+  And   the image's `hc` exits 0 against a healthy local TLS 1.3 server, verified with --ca
+  And   it exits 1 for a 503 response and for the wrong CA
   And   `docker export` of a created container yields exactly one regular
         file at the root of the archive, named `hc`
 

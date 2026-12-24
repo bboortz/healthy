@@ -83,26 +83,70 @@ if command -v docker >/dev/null 2>&1; then
     fail=$((fail + 1)); echo "FAIL docker build from source failed"
   fi
 
-  # Runtime behavior: default URL probe exits 0 against a known-good host.
-  # Public probe target: api.github.com returns 200 reliably and accepts hc's
-  # minimal TLS 1.3 ClientHello (observed 2026-11-21: benni.tech was 504,
-  # example.com rejected the TLS handshake). Keep -k because a scratch image
-  # has no CA bundle.
-  # The target is an external host, so one transient network/TLS blip must not
-  # fail the nightly (issue #58): retry once after a short pause, and surface
-  # rc + output on failure so a persistent fault is diagnosable from the log.
-  probe_rc=1; probe_out=""
-  for attempt in 1 2; do
-    probe_out=$(docker run --rm "$tag" -k https://api.github.com/ 2>&1); probe_rc=$?
-    [ "$probe_rc" = 0 ] && break
-    echo "note: HC-007 probe attempt $attempt failed (rc=$probe_rc)"
-    [ "$attempt" = 1 ] && sleep 5
+  # Runtime behavior: the image's hc completes a verified HTTPS probe. The
+  # target is a throwaway TLS 1.3 server on this host, reached with
+  # --network host (Linux only). It used to be https://api.github.com/, which
+  # failed CI at random with a non-2xx status (issue #58, and dev at 2bf7457).
+  work=$(mktemp -d); srv_pid=""
+  trap '[ -n "$srv_pid" ] && kill "$srv_pid" 2>/dev/null; rm -rf "$work"' EXIT
+  for ca in ca wrong-ca; do
+    openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+      -keyout "$work/$ca.key" -out "$work/$ca.pem" -sha256 -days 3 \
+      -subj "/CN=hc007-$ca" >/dev/null 2>&1
   done
-  if [ "$probe_rc" = 0 ]; then
-    pass=$((pass + 1))
+  openssl req -newkey ec -pkeyopt ec_paramgen_curve:prime256v1 -nodes \
+    -keyout "$work/srv.key" -out "$work/srv.csr" -subj "/CN=app.test" >/dev/null 2>&1
+  printf 'subjectAltName=DNS:app.test\nbasicConstraints=CA:FALSE\n' > "$work/ext.cnf"
+  openssl x509 -req -in "$work/srv.csr" -CA "$work/ca.pem" -CAkey "$work/ca.key" \
+    -CAcreateserial -days 3 -sha256 -extfile "$work/ext.cnf" \
+    -out "$work/srv.pem" >/dev/null 2>&1
+
+  # Port 0: the kernel picks a free port, so nothing can collide with it.
+  python3 - "$work" 2>"$work/srv.err" <<'PY' &
+import http.server, os, ssl, sys
+work = sys.argv[1]
+
+class H(http.server.BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def do_GET(self):
+        self.send_response(200 if self.path == "/health" else 503)
+        self.end_headers()
+        self.wfile.write(b"ok")
+
+class Server(http.server.ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        pass  # the wrong-CA case aborts its handshake on purpose
+
+s = Server(("127.0.0.1", 0), H)
+c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+c.minimum_version = ssl.TLSVersion.TLSv1_3
+c.load_cert_chain(f"{work}/srv.pem", f"{work}/srv.key")
+s.socket = c.wrap_socket(s.socket, server_side=True)
+with open(f"{work}/port.tmp", "w") as f:
+    f.write(str(s.server_address[1]))
+os.rename(f"{work}/port.tmp", f"{work}/port")
+s.serve_forever()
+PY
+  srv_pid=$!
+  i=0; while [ ! -s "$work/port" ] && [ $i -lt 100 ]; do i=$((i + 1)); sleep 0.1; done
+
+  # image_probe <want-rc> <want-output> <ca-file> <path> <label>
+  # hc exits 1 for every failure, so the output proves it failed for this reason.
+  image_probe() {
+    out=$(docker run --rm --network host -v "$work/$3:/ca.pem:ro" "$tag" \
+      --ca /ca.pem -H app.test "https://127.0.0.1:$port$4" 2>&1); rc=$?
+    if [ "$rc" = "$1" ] && [ "$out" = "$2" ]; then pass=$((pass + 1))
+    else fail=$((fail + 1)); echo "FAIL image probe ($5): want rc=$1 '$2', got rc=$rc: $out"; fi
+  }
+  if [ -s "$work/port" ]; then
+    port=$(cat "$work/port")
+    image_probe 0 "" ca.pem /health "healthy endpoint, right CA"
+    image_probe 1 "hc: BadStatus" ca.pem /down "503 is unhealthy"
+    image_probe 1 "hc: TlsCertificateNotVerified" wrong-ca.pem /health "wrong CA is rejected"
   else
-    fail=$((fail + 1)); echo "FAIL docker run of build-from-source image failed (expected exit 0 for -k https://api.github.com/; rc=$probe_rc after 2 attempts)"
-    printf '  %s\n' "$probe_out"
+    fail=$((fail + 1)); echo "FAIL local TLS server did not start: $(cat "$work/srv.err")"
   fi
 
   # Regression guard (post-HC-007 ship, 2026-11-20): OCI labels for
