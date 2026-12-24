@@ -4,7 +4,7 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
-## [v0.7.20] — 2026-12-24 — fix: test-affected full-runs on workflow changes
+## [v0.7.20] — 2026-12-24 — fix(HC-015): test-affected never silently under-selects
 
 ### Fixed
 
@@ -12,9 +12,25 @@ All notable changes to `healthy` are recorded here. The format is based on
   the full suite, as the header always said. The `\.github/workflows/`
   alternative sat inside the `^(…)$` group, so it only matched the literal
   path `.github/workflows/` and every real workflow edit fell through to the
-  narrow selection. Same fix shepherd's copy already has. Dropped the
-  `build.zig` bailout too: healthy has no `build.zig` (`scripts/build.sh`
-  builds `hc`).
+  narrow selection. Moving a workflow elsewhere counts too.
+- `scripts/build.sh` replaces the `build.zig` bailout: healthy has no
+  `build.zig`, and `scripts/build.sh` is what builds `hc`.
+- A changed file now selects the acceptance tests that name it. Before,
+  `scripts/verify-changelog.sh`, `Dockerfile` or `README.md` skipped the tests
+  written for them, and `hc.zig` skipped the HC-006 `hc idle` test.
+- Untracked files count as changes; a deleted acceptance test is no longer
+  "run" (and failed); a base git cannot diff against runs everything instead
+  of ignoring the committed changes.
+- Scratch files use `mktemp -d` instead of fixed `/tmp/hc-affected-*` paths,
+  so parallel runs cannot overwrite each other.
+- `scripts/check-commit-msg.sh`: here-strings instead of `printf | grep -q`, so
+  `make lint` passes on shellcheck versions that report SC2337.
+
+### Added
+
+- HC-015 story, plan, acceptance test and the `workflow.affected-selection` CAP.
+- `make lint` now shellchecks `scripts/test-affected.sh`; it was missing from
+  `SHELL_FILES`.
 
 ## [v0.7.19] — 2026-12-12 — fix: HC-007 probe retries once and logs rc
 
