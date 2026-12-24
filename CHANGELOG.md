@@ -4,6 +4,16 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.23] — 2026-12-24 — fix: HC-007 probes a local TLS server
+
+### Fixed
+
+- The HC-007 acceptance test no longer calls `https://api.github.com/`, which
+  failed CI at random with `BadStatus` even after the retry added in v0.7.19.
+  The built image now probes a throwaway TLS 1.3 server on the host.
+- The probe verifies the server against a private CA instead of using `-k`, and
+  the test also checks that a 503 and a wrong CA both exit 1.
+
 ## [v0.7.22] — 2026-12-24 — docs: mark HC-013, HC-015 and HC-016 shipped
 
 ### Changed
