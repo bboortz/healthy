@@ -3,7 +3,7 @@ id: HC-013
 slug: sh056-verify-index-status
 story: docs/stories/HC-013-sh056-verify-index-status.md
 branch: feat/SH-056-verify-index-status
-status: in-progress
+status: shipped
 ---
 
 # HC-013 plan — Adopt shepherd verify-index-status script + check-docs wiring

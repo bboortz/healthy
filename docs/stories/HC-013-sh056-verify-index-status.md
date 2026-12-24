@@ -1,7 +1,7 @@
 ---
 id: HC-013
 slug: sh056-verify-index-status
-status: in-progress
+status: shipped
 created: 2026-11-24
 owner: @benni
 ---

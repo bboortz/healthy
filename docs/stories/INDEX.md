@@ -16,8 +16,8 @@ One line per story. Keep sorted by HC id. Status: `draft → ready → in-progre
 | HC-010 | shipped | [sh029-branching-convergence](HC-010-sh029-branching-convergence.md) | Adopt feat/* → dev → main convergence |
 | HC-011 | shipped | [sh042-hook-tiers](HC-011-sh042-hook-tiers.md) | Adopt hook-commit + hook-push fleet tiers |
 | HC-012 | shipped | [sh055-check-docs](HC-012-sh055-check-docs.md) | Adopt check-docs fleet-tier wrapper |
-| HC-013 | in-progress | [sh056-verify-index-status](HC-013-sh056-verify-index-status.md) | Adopt shepherd verify-index-status script + check-docs wiring |
-| HC-015 | in-progress | [affected-test-selection](HC-015-affected-test-selection.md) | `make test-affected` never silently under-selects |
+| HC-013 | shipped | [sh056-verify-index-status](HC-013-sh056-verify-index-status.md) | Adopt shepherd verify-index-status script + check-docs wiring |
+| HC-015 | shipped | [affected-test-selection](HC-015-affected-test-selection.md) | `make test-affected` never silently under-selects |
 
 Templates: [`_template.md`](_template.md), [`_9-questions.md`](_9-questions.md).
 

@@ -3,7 +3,7 @@ id: HC-015
 slug: affected-test-selection
 story: docs/stories/HC-015-affected-test-selection.md
 branch: slob/test-affected-workflow-bailout
-status: in-progress
+status: shipped
 ---
 
 # HC-015 plan — `make test-affected` never silently under-selects
@@ -80,4 +80,6 @@ Red first: against the regex-only fix, 17 assertions failed. After this change: 
 
 ## Post-merge notes
 
-<Filled after merge.>
+Merged in PR #62. The PR began as a one-line regex fix; checking what else the selector
+skipped found the other cases. The script had also never been linted, because
+`SHELL_FILES` is a hand-kept list: new scripts must be added to it.

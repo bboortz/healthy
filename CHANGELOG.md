@@ -4,6 +4,12 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.22] — 2026-12-24 — docs: mark HC-013 and HC-015 shipped
+
+### Changed
+
+- HC-013 and HC-015 are merged; story, plan and `INDEX.md` now say `shipped`.
+
 ## [v0.7.21] — 2026-12-24 — docs: load Claude memory files on demand
 
 ### Changed
