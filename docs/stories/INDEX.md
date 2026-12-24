@@ -18,6 +18,7 @@ One line per story. Keep sorted by HC id. Status: `draft → ready → in-progre
 | HC-012 | shipped | [sh055-check-docs](HC-012-sh055-check-docs.md) | Adopt check-docs fleet-tier wrapper |
 | HC-013 | shipped | [sh056-verify-index-status](HC-013-sh056-verify-index-status.md) | Adopt shepherd verify-index-status script + check-docs wiring |
 | HC-015 | shipped | [affected-test-selection](HC-015-affected-test-selection.md) | `make test-affected` never silently under-selects |
+| HC-016 | shipped | [claude-context-on-demand](HC-016-claude-context-on-demand.md) | Claude launch context stays small, reachable and true |
 
 Templates: [`_template.md`](_template.md), [`_9-questions.md`](_9-questions.md).
 
