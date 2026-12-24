@@ -1,7 +1,7 @@
 ---
 id: HC-015
 slug: affected-test-selection
-status: in-progress
+status: shipped
 created: 2026-12-24
 owner: @benni
 ---

@@ -1,7 +1,7 @@
 ---
 id: HC-016
 slug: claude-context-on-demand
-status: in-progress
+status: shipped
 created: 2026-12-24
 owner: @benni
 ---

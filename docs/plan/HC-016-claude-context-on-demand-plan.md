@@ -3,7 +3,7 @@ id: HC-016
 slug: claude-context-on-demand
 story: docs/stories/HC-016-claude-context-on-demand.md
 branch: docs/claude-context-diet
-status: in-progress
+status: shipped
 ---
 
 # HC-016 plan — Claude launch context stays small, reachable and true
@@ -83,4 +83,5 @@ file): only the three core files load at launch. Reading `hc.zig` or `Dockerfile
 
 ## Post-merge notes
 
-<Filled after merge.>
+Merged in PR #61. Stale facts had survived in the launch files because nothing checked
+them. The test now does, but only for paths, workflow names and the target branch.
