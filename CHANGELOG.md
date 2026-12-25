@@ -4,6 +4,17 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.28] — 2026-12-25 — fix(ci): pass shepherd-gates event fields via env
+
+### Security
+
+- `shepherd-gates.yml` `resolve-pr`: PR label names and event fields now reach the
+  script through `env:` instead of `${{ }}` pasted into `run:`, so a label name
+  containing a quote can no longer inject shell into a job that holds the workflow
+  token. The label check is now an exact match (a `not-shepherd-agent` label no
+  longer counts), and the job runs with `pull-requests: read` only. Synced from
+  bboortz/shepherd#98.
+
 ## [v0.7.27] — 2026-12-25 — docs(hc): point the embedded-CA comment at scripts/build.sh
 
 ### Fixed
