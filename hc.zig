@@ -14,7 +14,8 @@
 //!
 //! Exit codes: 0 healthy, 1 unhealthy, 2 usage error.
 //! TLS is verified against the CA(s) in `--ca file` (PEM), or against the CA
-//! embedded at build time with `-Dca=path/to/ca.pem`. System roots are never used.
+//! embedded at build time with `CA=path/to/ca.pem scripts/build.sh`. System roots
+//! are never used.
 const std = @import("std");
 const Io = std.Io;
 const net = Io.net;

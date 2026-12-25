@@ -4,6 +4,15 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.27] — 2026-12-25 — docs(hc): point the embedded-CA comment at scripts/build.sh
+
+### Fixed
+
+- `hc.zig` header: the embedded CA is set with `CA=path/to/ca.pem scripts/build.sh`
+  (or `make build CA=…`). The comment named a `-Dca=` flag, which does not exist:
+  healthy has no `build.zig`, and `scripts/build.sh` writes the CA into the
+  `embedded_ca` module itself.
+
 ## [v0.7.26] — 2026-12-24 — chore: repin shepherd to v0.13.6-rc13
 
 ### Security
