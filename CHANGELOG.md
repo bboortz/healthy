@@ -4,6 +4,15 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.30] — 2026-12-26 — docs(docker): point the builder PROMISES comment at forge's current path
+
+### Fixed
+
+- `Dockerfile` builder-stage comment: forge's Zig builder contract lives at
+  `images/builder/zig-trixie/PROMISES.yaml` (the old
+  `images/forge-builder-zig-trixie/` directory no longer exists in forge).
+  Comment only; the image reference is unchanged.
+
 ## [v0.7.29] — 2026-12-25 — chore: repin shepherd to v0.13.6-rc14
 
 ### Security

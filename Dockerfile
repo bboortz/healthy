@@ -13,7 +13,7 @@
 ARG FORGE_BUILDER_ZIG_REF=ghcr.io/bboortz/forge-builder-zig-trixie:latest
 
 # ── Stage 1: builder (forge-maintained, Zig toolchain pre-baked) ─────────────
-# Pre-provides per images/forge-builder-zig-trixie/PROMISES.yaml (FG-072):
+# Pre-provides per images/builder/zig-trixie/PROMISES.yaml (FG-072):
 #   - /usr/local/bin/zig   (Zig 0.17.1; forge pins via zig-slim-trixie base)
 #   - /usr/local/bin/syft  (reserved for HC-008 SBOM follow-up)
 #   - /etc/ssl/certs/ca-certificates.crt
