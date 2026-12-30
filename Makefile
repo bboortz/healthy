@@ -275,7 +275,7 @@ ci-release: ci-release-promote
 	@echo "ci-release: healthy CD pipeline continues to tag + publish pre-built cross binaries"
 
 ci-nightly: ci-nightly-body
-ci-nightly-body: check secret-scan           # nightly: lint + verify-traceability (healthy's existing full check)
+ci-nightly-body: check           # nightly: lint + verify-traceability (healthy's existing full check)
 
 ##@ Shepherd fleet-tier hook wrappers (SH-042)
 #
@@ -308,6 +308,7 @@ secret-scan-staged:
 	@scripts/secret-scan.sh staged
 
 .PHONY: secret-scan
-# secret-scan (SH-075): gitleaks scan of the full history, for the nightly.
+# secret-scan (SH-075): gitleaks scan of the full history. Own step in ci-nightly.yml, so that a
+# red test does not hide a finding.
 secret-scan:
 	@scripts/secret-scan.sh full
