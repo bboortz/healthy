@@ -36,7 +36,7 @@ assert_rc 0 make -n hook-push
 # commands, so match those markers.
 assert_grep "zig fmt --check"         make -n hook-commit
 assert_grep "shellcheck"              make -n hook-commit
-assert_grep "gitleaks git . --staged" make -n hook-commit
+assert_grep "scripts/secret-scan.sh staged" make -n hook-commit
 
 # ----- Scenario 4 — hook-push dry-run invokes the fast push steps ----------
 # PUSH_STEPS = lint check-docs (SH-064 fast tier): lint (zig-fmt + shell-lint)

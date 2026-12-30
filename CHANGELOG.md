@@ -4,6 +4,14 @@ All notable changes to `healthy` are recorded here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and this project follows
 [Semantic Versioning](https://semver.org/).
 
+## [v0.7.31] — 2026-12-30 — fix(ci): secret gate that blocks committed secrets
+
+### Security
+
+- Secret gate from shepherd SH-075 (`scripts/secret-scan.sh`). The old pre-push hook ran `gitleaks --staged`, and nothing is
+  staged at push time, so a committed secret passed. Now every pushed commit and every commit of a PR is scanned, and the
+  nightly scans the full history, also when its tests fail. Shepherd is repinned to `v0.13.6-rc16`, whose fix agent may not edit the gate's files.
+
 ## [v0.7.30] — 2026-12-26 — docs(docker): point the builder PROMISES comment at forge's current path
 
 ### Fixed
