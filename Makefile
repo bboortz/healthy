@@ -275,7 +275,7 @@ ci-release: ci-release-promote
 	@echo "ci-release: healthy CD pipeline continues to tag + publish pre-built cross binaries"
 
 ci-nightly: ci-nightly-body
-ci-nightly-body: check           # nightly: lint + verify-traceability (healthy's existing full check)
+ci-nightly-body: check secret-scan           # nightly: lint + verify-traceability (healthy's existing full check)
 
 ##@ Shepherd fleet-tier hook wrappers (SH-042)
 #
@@ -301,9 +301,13 @@ hook-push:   $(PUSH_STEPS)
 
 # secret-scan-staged (SH-065) — the COMMIT_STEPS secret gate. Scans only STAGED
 # content so the commit stays fast and a secret is blocked before it enters a
-# commit. Commit-stage secret coverage lives here; the framework gitleaks hook
-# stays at pre-push as the `--no-verify` safety net. Fails closed if gitleaks is
+# commit. Commit-stage secret coverage lives here; pushed commits are scanned by the
+# secret-scan-push hook and by ci-branch (SH-075). Fails closed if gitleaks is
 # absent. Asserted (with the pre-push hook) by `shepherd-bump --verify-secret-scan`.
 secret-scan-staged:
-	@command -v gitleaks >/dev/null 2>&1 || { echo "secret-scan-staged: gitleaks not installed — https://github.com/gitleaks/gitleaks#installing"; exit 1; }
-	@gitleaks git . --staged --redact --no-banner
+	@scripts/secret-scan.sh staged
+
+.PHONY: secret-scan
+# secret-scan (SH-075): gitleaks scan of the full history, for the nightly.
+secret-scan:
+	@scripts/secret-scan.sh full
